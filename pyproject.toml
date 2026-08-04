@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=79"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "winjupos-mcp"
+version = "0.2.0"
+description = "Local MCP integration for WinJUPOS 12.4.1"
+readme = "README.md"
+requires-python = ">=3.11"
+keywords = ["mcp", "winjupos", "astronomy", "planetary-imaging"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Win32 (MS Windows)",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Scientific/Engineering :: Astronomy",
+]
+dependencies = [
+  "mcp==2.0.0",
+  "numpy==2.3.5",
+  "Pillow==12.3.0",
+  "psutil==7.2.2",
+  "pywinauto==0.6.9",
+]
+
+[project.scripts]
+winjupos-mcp = "winjupos_mcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["winjupos_mcp*"]
