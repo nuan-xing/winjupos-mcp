@@ -4,6 +4,8 @@
 
 > 项目处于 Alpha 阶段。GUI 自动化依赖 WinJUPOS 12.4.1 的窗口结构；执行 F11/F12 前后都应人工检查。
 
+中文文档：当前文件　|　[参与开发与提交修改](CONTRIBUTING.md)
+
 ## 功能
 
 - 查询 WinJUPOS 安装、版本、进程、当前天体和已打开模块。
@@ -126,6 +128,10 @@ WinJUPOS 的行星表面去自转不会跟踪快速移动的卫星。`repair_der
 ```
 
 `smoke_gui_stdio.py` 会实际打开窗口，仅建议在没有未保存 WinJUPOS 工作时运行。
+
+## 参与开发
+
+这是公开仓库，任何人都可以 Fork 后提交 Pull Request。需要长期共同维护时，仓库所有者也可以在 GitHub 的 **Settings → Collaborators** 中邀请指定账号获得直接写入权限。分支、测试、隐私与安全要求见 [中文贡献指南](CONTRIBUTING.md)。
 
 ## 当前限制
 
