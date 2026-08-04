@@ -1,32 +1,32 @@
 # WinJUPOS MCP
 
-面向 **Windows + WinJUPOS 12.4.1** 的本地 MCP Server。它为 Codex、ChatGPT Desktop 及其他兼容 MCP 的客户端提供受控的木星图像测量、图像去自转和木卫拖影修复流程。
+A local MCP server for **Windows + WinJUPOS 12.4.1**. It gives Codex, ChatGPT Desktop, and other MCP-compatible clients a guarded workflow for Jupiter image measurement, image de-rotation, and moon-trail repair.
 
-> 项目处于 Alpha 阶段。GUI 自动化依赖 WinJUPOS 12.4.1 的窗口结构；执行 F11/F12 前后都应人工检查。
+> This project is currently Alpha software. GUI automation depends on the window structure of WinJUPOS 12.4.1. Always review the state before and after F11/F12 operations.
 
-中文文档：当前文件　|　[参与开发与提交修改](CONTRIBUTING.md)
+English (current) | [简体中文](README.zh-CN.md) | [Contributing guide in Chinese](CONTRIBUTING.md)
 
-## 功能
+## Features
 
-- 查询 WinJUPOS 安装、版本、进程、当前天体和已打开模块。
-- 使用 WinJUPOS 原生命令行计算中央经线和高度角。
-- 打开图像测量、图像去自转、星历等模块。
-- 为木星测量写入 UTC 时间，执行 F11 初始轮廓拟合并校正南北方向。
-- 保存新的 `.ims` 测量文件和 `.icm` 去自转配方。
-- 加载多张 `.ims`、设置逐帧 LD，并受控执行 F12 输出 48 位 PNG。
-- 修复长时间跨度合成中被拉长的木卫和卫星影，同时保留真实单帧细节与 16 位 RGB 输出。
-- 截取指定 WinJUPOS 窗口供视觉复核。
-- 只读列举与检查 WinJUPOS 设置文件。
+- Inspect the WinJUPOS installation, version, process state, active body, and open modules.
+- Calculate central meridians and altitude through the native WinJUPOS command-line interface.
+- Open image measurement, image de-rotation, ephemerides, and other supported modules.
+- Set UTC timestamps for Jupiter measurements, run an initial F11 outline fit, and normalize north/south orientation.
+- Save new `.ims` measurement files and `.icm` de-rotation recipes.
+- Load multiple `.ims` files, configure per-frame LD values, and run guarded F12 compilation to 48-bit PNG.
+- Repair moons and moon shadows stretched by a long de-rotation span while retaining real single-frame detail and 16-bit RGB output.
+- Capture a selected WinJUPOS window for visual review.
+- List and inspect supported WinJUPOS settings files without modifying them.
 
-服务当前注册 22 个 MCP 工具。调用 `list_modules` 可查看稳定模块键。
+The server currently registers 22 MCP tools. Call `list_modules` to discover the stable module keys.
 
-## 环境要求
+## Requirements
 
-- Windows 10/11
+- Windows 10 or 11
 - Python 3.11
-- WinJUPOS 12.4.1（默认路径：`D:\WinJUPOS 12.4.1\WinJUPOS.x64.exe`）
+- WinJUPOS 12.4.1 (default path: `D:\WinJUPOS 12.4.1\WinJUPOS.x64.exe`)
 
-## 安装
+## Installation
 
 ```powershell
 git clone https://github.com/nuan-xing/winjupos-mcp.git
@@ -36,17 +36,17 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
 ```
 
-手动启动：
+Start the STDIO server manually:
 
 ```powershell
 .\run_server.cmd
 ```
 
-STDIO 服务启动后不会显示普通命令提示符，这是正常现象。
+An STDIO MCP server does not display a normal interactive prompt after it starts. This is expected.
 
-## MCP 配置示例
+## MCP configuration example
 
-以下为 Codex `config.toml` 示例。请把仓库路径和允许访问的天文图片目录改成自己的实际路径：
+The following example targets Codex `config.toml`. Replace the repository and allowed astronomy-data directories with paths from your own machine:
 
 ```toml
 [mcp_servers.winjupos]
@@ -58,34 +58,34 @@ WINJUPOS_ALLOWED_ROOTS = 'D:\Astro;D:\WinJUPOS 12.4.1;C:\path\to\winjupos-mcp'
 WINJUPOS_ARTIFACTS_DIR = 'C:\path\to\winjupos-mcp\artifacts'
 ```
 
-多个允许目录使用英文分号分隔。修改 MCP 配置后需要重启客户端。
+Separate multiple allowed roots with semicolons. Restart the MCP client after changing its configuration.
 
-### 环境变量
+### Environment variables
 
-| 变量 | 用途 |
+| Variable | Purpose |
 | --- | --- |
-| `WINJUPOS_EXE` | WinJUPOS x64 可执行文件路径 |
-| `WINJUPOS_ALLOWED_ROOTS` | MCP 可读写的本地根目录，英文分号分隔 |
-| `WINJUPOS_ARTIFACTS_DIR` | 窗口截图输出目录 |
-| `WINJUPOS_MAX_ARTIFACTS` | 自动保留的最近截图数量，默认 50 |
+| `WINJUPOS_EXE` | Path to the WinJUPOS x64 executable |
+| `WINJUPOS_ALLOWED_ROOTS` | Semicolon-separated local roots that the MCP may read or write |
+| `WINJUPOS_ARTIFACTS_DIR` | Destination for bounded window screenshots |
+| `WINJUPOS_MAX_ARTIFACTS` | Number of recent screenshots to retain; defaults to 50 |
 
-## 推荐去自转流程
+## Recommended image de-rotation workflow
 
-1. `set_planet("jupiter")`。
-2. `open_image_for_measurement(...)` 打开单帧图片。
-3. 调用 `configure_image_measurement(...)`、`auto_align_jupiter()`、`ensure_jupiter_north_up()`。
-4. 用 `capture_window("image_measurement")` 人工复核轮廓、时间、中央经线和方向。
-5. `save_image_measurement(...)` 保存新的 `.ims`，逐帧重复。
-6. 打开 `derotation_images`，调用 `add_derotation_measurements(...)`、`set_derotation_ld_values(...)` 和 `configure_derotation_output(...)`。
-7. 用 `capture_window("derotation_images")` 检查顺序、平均参考时刻、LD、方向和输出设置。
-8. `save_derotation_settings(...)` 保存 `.icm`，再调用 `execute_image_derotation(...)`。
-9. 如果木卫或卫星影出现拖影，调用 `repair_derotation_satellites(...)` 输出一个新的修复 PNG。
+1. Call `set_planet("jupiter")`.
+2. Open a source image with `open_image_for_measurement(...)`.
+3. Call `configure_image_measurement(...)`, `auto_align_jupiter()`, and `ensure_jupiter_north_up()`.
+4. Use `capture_window("image_measurement")` to review the outline, timestamp, central meridians, and orientation.
+5. Save a new `.ims` with `save_image_measurement(...)`, then repeat for every frame.
+6. Open `derotation_images`, then call `add_derotation_measurements(...)`, `set_derotation_ld_values(...)`, and `configure_derotation_output(...)`.
+7. Use `capture_window("derotation_images")` to review frame order, reference time, LD, orientation, and output settings.
+8. Save an `.icm` with `save_derotation_settings(...)`, then call `execute_image_derotation(...)`.
+9. If a moon or its shadow is stretched, call `repair_derotation_satellites(...)` to create a separate repaired PNG.
 
-## 木卫与卫星影修复
+## Moon and moon-shadow repair
 
-WinJUPOS 的行星表面去自转不会跟踪快速移动的卫星。`repair_derotation_satellites` 会先抑制完整运动轨迹，再从距离参考时刻最近的真实单帧中提取高频信息，移动到插值位置。它不使用生成式修图，也不会把四张变形影像再次平均成木卫。
+WinJUPOS planet-surface de-rotation does not track fast-moving satellites. `repair_derotation_satellites` first suppresses the complete motion trail, then moves high-frequency information from the real source frame nearest the reference time to the interpolated target position. It does not use generative image editing and does not average the already deformed satellite back into the result.
 
-`feature_tracks` 中的每一项代表一枚卫星或一个投影：
+Each item in `feature_tracks` represents one moon or shadow:
 
 ```json
 {
@@ -96,46 +96,46 @@ WinJUPOS 的行星表面去自转不会跟踪快速移动的卫星。`repair_der
 }
 ```
 
-- `centers` 必须与按时间排序的 `source_paths` 一一对应。
-- 所有时间必须包含 `Z` 或明确的 UTC 偏移量。
-- 工具默认在相邻帧之间线性计算参考时刻的位置。
-- 若输出发生额外平移，可用 `target_center: [x, y]` 覆盖插值坐标。
-- 输入原片和去自转图必须尺寸一致。
-- 输出必须是不存在的新 PNG；输入永远不会被覆盖。
+- `centers` must map one-to-one to time-ordered `source_paths`.
+- Every timestamp must include `Z` or an explicit UTC offset.
+- The tool linearly interpolates the target position between adjacent frames by default.
+- If the output has an additional translation, use `target_center: [x, y]` to override the interpolated coordinate.
+- Source frames and the de-rotated image must have identical dimensions.
+- The output must be a new PNG path. Inputs are never overwritten.
 
-## 安全边界
+## Safety boundaries
 
-- 所有路径都必须位于 `WINJUPOS_ALLOWED_ROOTS` 下。
-- GUI 操作使用进程内互斥，避免同时改变 WinJUPOS 的有状态窗口。
-- 不提供通用鼠标、键盘、命令执行或 WinJUPOS 宏工具。
-- 不伪造或修改 `.ims/.icm/.ics/.drs/.wjm` 二进制内容，只让 WinJUPOS 自己读写。
-- F11 只是初始拟合，不能替代人工轮廓和经纬网检查。
-- F12 只通过高层工具开放，并拒绝覆盖已有输出。
-- `artifacts/`、`jobs/`、虚拟环境、缓存和用户图片默认不进入 Git。
+- Every path must be inside `WINJUPOS_ALLOWED_ROOTS`.
+- GUI operations share a process-level lock to avoid concurrent changes to stateful WinJUPOS windows.
+- The server does not expose arbitrary mouse, keyboard, command-execution, or WinJUPOS macro tools.
+- It does not fabricate or rewrite proprietary `.ims/.icm/.ics/.drs/.wjm` binary content; WinJUPOS remains the writer.
+- F11 is only a starting fit and never replaces visual outline/grid verification.
+- F12 is exposed only through a high-level guarded tool and refuses to overwrite existing output.
+- `artifacts/`, `jobs/`, virtual environments, caches, and user images are excluded from Git by default.
 
-## 测试
+## Testing
 
-不连接 WinJUPOS GUI 的单元测试：
+Run unit tests that do not require a live WinJUPOS GUI:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-本机安装 WinJUPOS 后可运行 STDIO 冒烟测试：
+When WinJUPOS is installed locally, run the STDIO smoke test:
 
 ```powershell
 .\.venv\Scripts\python.exe .\tests\smoke_stdio.py
 ```
 
-`smoke_gui_stdio.py` 会实际打开窗口，仅建议在没有未保存 WinJUPOS 工作时运行。
+`smoke_gui_stdio.py` opens and controls real WinJUPOS windows. Run it only when there is no unsaved WinJUPOS work.
 
-## 参与开发
+## Contributing
 
-这是公开仓库，任何人都可以 Fork 后提交 Pull Request。需要长期共同维护时，仓库所有者也可以在 GitHub 的 **Settings → Collaborators** 中邀请指定账号获得直接写入权限。分支、测试、隐私与安全要求见 [中文贡献指南](CONTRIBUTING.md)。
+This is a public repository, so anyone may fork it and submit a Pull Request. For long-term co-maintainers, the repository owner may invite selected GitHub accounts under **Settings → Collaborators**. See the [Chinese contribution guide](CONTRIBUTING.md) for branch, test, privacy, and safety requirements.
 
-## 当前限制
+## Current limitations
 
-- 仅验证 WinJUPOS 12.4.1 x64。
-- GUI 文本和窗口类可能随 WinJUPOS 版本变化。
-- 卫星修复目前需要提供每张原片中的目标中心坐标；它会自动完成时间插值和合成，但不会自动识别所有卫星。
-- 当前受控去自转输出使用 PNG；WinJUPOS 的专有二进制设置格式不由本项目解析或重写。
+- Only WinJUPOS 12.4.1 x64 has been verified.
+- GUI labels and window classes may change between WinJUPOS releases.
+- Satellite repair currently requires a center coordinate from each source frame. It automates time interpolation and compositing, but does not automatically detect every satellite.
+- Guarded image de-rotation currently targets PNG. This project does not parse or rewrite WinJUPOS proprietary settings formats.
